@@ -8,12 +8,12 @@ agents on the cluster, each in its own pod that expires. Sandboxes come from
 
 ## How it fits together
 
-```
-browser ──1. OIDC (Authentik)──▶ airlock-web:8080 ──bearer token + user headers──▶ orchestrator
-                                                                                     │
-                                       2. SandboxClaim, 4. pods/exec, in agents only │
-                                                                                     ▼
-     SandboxWarmPool claude ──3. one sandbox per claim──▶ sandbox pod (container agent)
+```mermaid
+flowchart LR
+  browser -->|"(1) OIDC (Authentik)"| web["airlock-web:8080"]
+  web -->|bearer token + user headers| orch[orchestrator]
+  orch -->|"(2) SandboxClaim, (4) pods/exec, in agents only"| pod["sandbox pod (container agent)"]
+  pool[SandboxWarmPool claude] -->|"(3) one sandbox per claim"| pod
 ```
 
 1. You sign in to `airlock-web` through Authentik

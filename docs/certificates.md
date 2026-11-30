@@ -12,13 +12,14 @@ names out of the public certificate logs.
 
 ## How it fits together
 
-```
-Infisical Cloud /cert-manager ──(1) operator──▶ Secret cloudflare-api-token-infisical
-                                                  │ (2) read by ClusterIssuer letsencrypt
-                                                  ▼
-cert-manager ──(3) TXT _acme-challenge.home.jakehulberg.com, Cloudflare API──▶ Cloudflare DNS
-Let's Encrypt ──(4) checks the TXT record, issues *.home.jakehulberg.com──▶ cert-manager
-cert-manager ──(5) writes──▶ Secret home-wildcard-tls (traefik) ──▶ Gateway listener websecure
+```mermaid
+flowchart LR
+  cloud["Infisical Cloud /cert-manager"] -->|"(1) operator"| token[Secret cloudflare-api-token-infisical]
+  token -->|"(2) read by ClusterIssuer letsencrypt"| cm[cert-manager]
+  cm -->|"(3) TXT _acme-challenge.home.jakehulberg.com, Cloudflare API"| dns[Cloudflare DNS]
+  le["Let's Encrypt"] -->|"(4) checks the TXT record, issues *.home.jakehulberg.com"| cm
+  cm -->|"(5) writes"| tls["Secret home-wildcard-tls (traefik)"]
+  tls --> gw[Gateway listener websecure]
 ```
 
 1. The Infisical Operator syncs `CLOUDFLARE_API_TOKEN` from Infisical Cloud into

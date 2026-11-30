@@ -23,10 +23,13 @@ Each VM is bridged onto the mini's Ethernet port (`- lima: bridged` in `lima/k3s
 the router gives it its own `192.168.1.x` address. Tailscale then connects the VMs straight across
 the LAN.
 
-```
-k3s-mini1 VM ──┐
-k3s-mini2 VM ──┼── switch ── router 192.168.1.254
-k3s-mini3 VM ──┘   Tailscale: VM ──▶ VM over a LAN address (IPv4 or IPv6), ~1ms
+```mermaid
+flowchart LR
+  m1[k3s-mini1 VM] --- sw[switch]
+  m2[k3s-mini2 VM] --- sw
+  m3[k3s-mini3 VM] --- sw
+  sw --- router[router 192.168.1.254]
+  m1 <-.->|"Tailscale over a LAN address (IPv4 or IPv6), ~1ms"| m2
 ```
 
 Without the bridge, each VM sits behind its Mac's NAT, and Tailscale has to punch through that NAT
@@ -60,12 +63,14 @@ limactl shell k3s-mini2 ip -4 addr show lima1                       # inet 192.1
 Traefik serves every app through [Gateway API](https://gateway-api.sigs.k8s.io/), not Ingress. A
 request from a browser on the tailnet takes this path:
 
-```
-browser ──:80 / :443──▶ node Tailscale IP (ServiceLB, on every node)
-        ──▶ Service traefik (80 ──▶ pod 8000, 443 ──▶ pod 8443)
-        ──▶ Gateway traefik-gateway (listener web or websecure)
-        ──▶ HTTPRoute matching the hostname (in the app's folder)
-        ──▶ the app's Service ──▶ its pods
+```mermaid
+flowchart LR
+  browser -->|":80 / :443"| node["node Tailscale IP (ServiceLB, on every node)"]
+  node --> svc["Service traefik (80 to pod 8000, 443 to pod 8443)"]
+  svc --> gw["Gateway traefik-gateway (listener web or websecure)"]
+  gw --> route["HTTPRoute matching the hostname (in the app's folder)"]
+  route --> appsvc["the app's Service"]
+  appsvc --> pods[its pods]
 ```
 
 - Hostnames are `<app>.home.jakehulberg.com`. A Cloudflare wildcard record points them all at the

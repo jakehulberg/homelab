@@ -40,9 +40,11 @@ Flux reads only `clusters/homelab/` and what it points at. It ignores `lima/`, `
 
 Three Flux Kustomizations apply the repo, each waiting for the one before it:
 
-```
-flux-system ──(1)──▶ infrastructure ──(2)──▶ infra-configs ──(3)──▶ apps
-                     (controllers)           (configs)
+```mermaid
+flowchart LR
+  fs[flux-system] -->|1| infra["infrastructure (controllers)"]
+  infra -->|2| configs["infra-configs (configs)"]
+  configs -->|3| apps
 ```
 
 1. The root Kustomization (`flux-system`, in `gotk-sync.yaml`) applies `clusters/homelab/`,
