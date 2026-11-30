@@ -5,13 +5,18 @@ Authentik is the OIDC sign-in for the cluster's own apps, at `https://auth.home.
 
 ## How it fits together
 
+```mermaid
+flowchart LR
+  host[auth.home.jakehulberg.com] --> traefik[Traefik]
+  traefik -->|HTTPRoute| svc["Service authentik-server:80"]
+  svc --> pods[server and worker pods]
 ```
-auth.home.jakehulberg.com ──▶ Traefik ──HTTPRoute──▶ Service authentik-server:80 ──▶ server pod
 
-server and worker pods:
-  AUTHENTIK_SECRET_KEY            ◀── Secret authentik-secrets-infisical (from Infisical Cloud)
-  AUTHENTIK_POSTGRESQL__*         ──▶ authentik-db-rw, database and user authentik
-  AUTHENTIK_POSTGRESQL__PASSWORD  ◀── Secret authentik-db-app, key password (from CloudNativePG)
+```mermaid
+flowchart LR
+  s1["Secret authentik-secrets-infisical (from Infisical Cloud)"] -->|AUTHENTIK_SECRET_KEY| pods[server and worker pods]
+  s2["Secret authentik-db-app, key password (from CloudNativePG)"] -->|AUTHENTIK_POSTGRESQL__PASSWORD| pods
+  pods -->|"AUTHENTIK_POSTGRESQL__*"| db["authentik-db-rw, database and user authentik"]
 ```
 
 Authentik no longer uses Redis, and the chart has no Redis settings.

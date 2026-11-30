@@ -8,28 +8,30 @@ seconds.
 SOPS covers only the operator's own login: its machine identity credentials. The age key that
 decrypts them is the one secret that's never in git.
 
+```mermaid
+flowchart LR
+  cloud["Infisical Cloud, project homelab, env dev"]
+  cloud -->|"Infisical Operator, logged in as machine identity homelab-cluster"| k8s["Kubernetes Secrets in each app's namespace"]
 ```
-Infisical Cloud, project homelab, env dev
-  /                         SOPS_AGE_KEY, K3S_CLUSTER_SECRET   (bootstrap, read by hand, not synced)
-  /cert-manager             CLOUDFLARE_API_TOKEN
-  /r2                       R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
-  /infisical                ENCRYPTION_KEY, AUTH_SECRET, REDIS_PASSWORD, REDIS_URL, SITE_URL
-  /authentik                AUTHENTIK_SECRET_KEY
-  /airlock                  OIDC_ISSUER_URL, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET,
-                            AIRLOCK_SESSION_KEY, AIRLOCK_API_TOKEN
-  /ghcr                     GHCR_TOKEN
-  /agent-vault              INFISICAL_AGENT_VAULT_PROXY_TOKEN
-  /life-dashboard           app settings (weather, YouTube, GitHub, Plaid)
-  /litestream               LITESTREAM_SSE_C_KEY
-  /monitoring               GRAFANA_ADMIN_USER, GRAFANA_ADMIN_PASSWORD
-  /monitoring/alertmanager  NTFY_URL
-  /kagent                   ANTHROPIC_API_KEY                  (experiment)
-  /agentgateway             Authorization                      (experiment)
-        │
-        │  Infisical Operator, logged in as machine identity homelab-cluster
-        ▼
-Kubernetes Secrets in each app's namespace (see Synced secrets)
-```
+
+| Folder | Keys |
+|---|---|
+| `/` | `SOPS_AGE_KEY`, `K3S_CLUSTER_SECRET` (bootstrap, read by hand, not synced) |
+| `/cert-manager` | `CLOUDFLARE_API_TOKEN` |
+| `/r2` | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |
+| `/infisical` | `ENCRYPTION_KEY`, `AUTH_SECRET`, `REDIS_PASSWORD`, `REDIS_URL`, `SITE_URL` |
+| `/authentik` | `AUTHENTIK_SECRET_KEY` |
+| `/airlock` | `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `AIRLOCK_SESSION_KEY`, `AIRLOCK_API_TOKEN` |
+| `/ghcr` | `GHCR_TOKEN` |
+| `/agent-vault` | `INFISICAL_AGENT_VAULT_PROXY_TOKEN` |
+| `/life-dashboard` | app settings (weather, YouTube, GitHub, Plaid) |
+| `/litestream` | `LITESTREAM_SSE_C_KEY` |
+| `/monitoring` | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` |
+| `/monitoring/alertmanager` | `NTFY_URL` |
+| `/kagent` | `ANTHROPIC_API_KEY` (experiment) |
+| `/agentgateway` | `Authorization` (experiment) |
+
+Which Secret each folder lands in is under [Synced secrets](#synced-secrets).
 
 ## Synced secrets
 

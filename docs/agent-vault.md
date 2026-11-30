@@ -6,13 +6,20 @@ the agent container never holds a credential. [Airlock](airlock.md) sandboxes us
 
 ## How it fits together
 
-```
-session sidecar ──1. Kubernetes Auth, 2. open session──▶ cluster Infisical
-      │                                                         │
-      │ 3. /session/env, /session/ca.pem                        │ settings, CA
-      ▼                                                         ▼
-agent container ──4. HTTPS_PROXY──▶ agent-vault-proxy:17323 ──5. + API key──▶ bundle hosts
-└── one sandbox pod (agents, gVisor) ──┘                                      (api.anthropic.com)
+```mermaid
+flowchart LR
+  subgraph pod["one sandbox pod (agents, gVisor)"]
+    sidecar[session sidecar]
+    agent[agent container]
+  end
+  infisical[cluster Infisical]
+  proxy["agent-vault-proxy:17323"]
+  hosts["bundle hosts (api.anthropic.com)"]
+  sidecar -->|"(1) Kubernetes Auth, (2) open session"| infisical
+  sidecar -->|"(3) /session/env, /session/ca.pem"| agent
+  agent -->|"(4) HTTPS_PROXY"| proxy
+  infisical -->|settings, CA| proxy
+  proxy -->|"(5) + API key"| hosts
 ```
 
 1. The `session` sidecar logs in to the cluster's Infisical with Kubernetes Auth, using a projected
@@ -50,10 +57,11 @@ Infisical. On every start, the proxy loads its settings and CA with
 - Created with the proxy in the cluster Infisical UI
 - Long-lived, so it's stored in Infisical Cloud `/agent-vault` and synced, not minted at runtime
 
-```
-Infisical Cloud /agent-vault ──operator──▶ agent-vault-secrets-infisical ──envFrom──▶ proxy
-                                                                                        │
-                                                       settings, CA ◀── cluster Infisical
+```mermaid
+flowchart LR
+  cloud["Infisical Cloud /agent-vault"] -->|operator| secret[agent-vault-secrets-infisical]
+  secret -->|envFrom| proxy
+  infisical[cluster Infisical] -->|settings, CA| proxy
 ```
 
 The Deployment runs one replica, with no ServiceAccount token, all capabilities dropped and a
@@ -61,11 +69,13 @@ The Deployment runs one replica, with no ServiceAccount token, all capabilities 
 
 ## Network
 
-```
-sandbox pod (agents) ──▶ kube-dns:53 (kube-system)
-                     ──▶ agent-vault-proxy:17323 (agent-vault)
-                     ──▶ port 8080 in infisical          Kubernetes Auth, session
-                     ✕   anything else
+```mermaid
+flowchart LR
+  pod["sandbox pod (agents)"]
+  pod --> dns["kube-dns:53 (kube-system)"]
+  pod --> proxy["agent-vault-proxy:17323 (agent-vault)"]
+  pod -->|Kubernetes Auth, session| infisical["port 8080 in infisical"]
+  pod -.-x other[anything else]
 ```
 
 - The sandbox template's `networkPolicy` allows only those three destinations
@@ -75,8 +85,10 @@ sandbox pod (agents) ──▶ kube-dns:53 (kube-system)
 
 ## Kubernetes Auth
 
-```
-sidecar ──projected token──▶ Infisical ──TokenReview (infisical-token-reviewer)──▶ kubernetes.default.svc
+```mermaid
+flowchart LR
+  sidecar -->|projected token| infisical[Infisical]
+  infisical -->|"TokenReview (infisical-token-reviewer)"| api[kubernetes.default.svc]
 ```
 
 - Identity `a56b50e2-...` (in `agent-session`), bound to ServiceAccount `coding-agent` in `agents`
