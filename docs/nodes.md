@@ -104,3 +104,27 @@ While mini1 restarts, kubectl fails, because the kubeconfig points at `k3s-mini1
 `kubectl --server https://k3s-mini2:6443 get nodes` instead.
 
 After the last node, update the version on this page and in [bootstrap](bootstrap.md).
+
+## Troubleshooting
+
+- **Lima shows the VM `Running`, but the node stays `NotReady` and `limactl shell` exits 255:**
+  the VM may be stopped at an `(initramfs)` fsck prompt, which `serialv.log` doesn't show
+  ([incident](incidents/2026-11-30-mini1-vm-wont-boot.md)). On the mini, check the root
+  filesystem from a Docker container, then repair it with the VM stopped:
+
+  ```sh
+  cp -c ~/.lima/k3s-mini1/disk ~/.lima/k3s-mini1/disk.bak   # instant APFS clone
+  limactl stop -f k3s-mini1
+  docker run --rm --privileged -v ~/.lima/k3s-mini1/disk:/disk ubuntu:24.04 bash -c '
+    L=$(losetup -r -f -P --show /disk); n=$(basename $L)
+    s=$(cat /sys/block/$n/${n}p1/start); z=$(cat /sys/block/$n/${n}p1/size); losetup -d $L
+    P=$(losetup -f --show -o $((s*512)) --sizelimit $((z*512)) /disk)
+    e2fsck -fy $P; e2fsck -fn $P; losetup -d $P'   # second e2fsck reports no errors
+  launchctl kickstart -k gui/$(id -u)/io.lima-vm.autostart.k3s-mini1   # VM boots
+  ```
+
+- **`limactl start` fails with `launchctl` exit status 125:** no user is logged in on the Mac,
+  and the VMs start through a LaunchAgent. Log in on the Mac, then run the `launchctl kickstart`
+  line above
+- **A HelmRelease shows `RetriesExceeded` after a node comes back:** Flux doesn't retry it on its
+  own. Run `flux reconcile hr <name> -n <namespace> --reset`
