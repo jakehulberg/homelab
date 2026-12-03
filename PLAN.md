@@ -95,6 +95,7 @@ A Kubernetes homelab managed with Flux. This repo is the source of truth for the
 ## Apps
 
 - draw.io
+- Paperclip
 - ✅ **life-dashboard** at `life.home.jakehulberg.com`: private ghcr.io image, Flux image
   automation, SQLite on a local-path volume with Litestream to R2 ([storage](docs/storage.md))
   - **To check:** `.dockerignore` excludes `data/`, `statements/`, `mortgage/`; the system-stats
