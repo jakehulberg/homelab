@@ -43,6 +43,12 @@ A Kubernetes homelab managed with Flux. This repo is the source of truth for the
     `kubectl delete node k3s-mini1`, uninstall k3s in the VM, then delete the VM
   - **Repoint `k3s-mini1` references:** the laptop kubeconfig, the Pi's `K3S_URL`, `tls-san`, and
     the docs that name mini1 as the first server
+- **Homeboard:** deploy [Homeboard](https://github.com/jakehulberg/home-dashboard) for home and vehicle
+  maintenance and a physical-mail archive. Use the existing private Traefik Gateway over Tailscale,
+  Authentik, CloudNativePG, and a 5 GiB attachment volume. Add Flux image automation for its scanned,
+  timestamped GHCR release tags. Verify sign-in, email delivery, and backup restoration before storing
+  real household records. Follow the
+  [release procedure](https://github.com/jakehulberg/home-dashboard/blob/main/docs/RELEASE.md)
 - **life-dashboard restore drill:** Litestream streams the database to R2 (SSE-C), but a restore
   is untested. Optional: a nightly age-encrypted snapshot CronJob (Litestream 0.5 has no age
   support)
