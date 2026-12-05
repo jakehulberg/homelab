@@ -1,5 +1,5 @@
-# Stage 1: the Paperclip server on its own. Agents run as CLIs inside this pod (claude, codex, ...);
-# the Agent Sandbox provider comes later.
+# The Paperclip server. Agents run either as CLIs inside this pod, or, through the Kubernetes
+# sandbox plugin, as Agent Sandboxes in paperclip-<company> namespaces (rbac.yaml).
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -53,19 +53,28 @@ spec:
       # k3s-mini2 has the most free disk.
       nodeSelector:
         kubernetes.io/hostname: k3s-mini2
+      serviceAccountName: paperclip # its token is what the sandbox plugin calls the API with
       securityContext:
         runAsUser: 1000 # the image's "node" user; the entrypoint skips its chown when not root
         runAsGroup: 1000
         fsGroup: 1000
       containers:
         - name: paperclip
-          image: ghcr.io/paperclipai/paperclip:2026.1202.0
+          # Fork build: v2026.1202.0 plus paperclipai/paperclip#13734 (agent-sandbox v1beta1), with the
+          # Kubernetes plugin bundled (github.com/jakehulberg/paperclip, branch homelab)
+          image: ghcr.io/jakehulberg/paperclip:2026.1202.0-k8s
           ports:
             - name: http
               containerPort: 3100
           env:
             - name: PAPERCLIP_PUBLIC_URL
               value: https://paperclip.home.jakehulberg.com
+            - name: PAPERCLIP_API_URL # what agents call back to; sandbox pods can't reach the tailnet name
+              value: http://paperclip.paperclip.svc.cluster.local:3100
+            - name: PAPERCLIP_ALLOWED_HOSTNAMES
+              value: paperclip.paperclip.svc.cluster.local
+            - name: PAPERCLIP_AUTH_DISABLE_SIGN_UP # Jake's admin account exists; invite anyone else
+              value: "true"
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
