@@ -81,12 +81,18 @@ spec:
             httpGet:
               path: /api/health
               port: http
+              httpHeaders:
+                - name: Host # the private-host guard returns 403 for the pod IP
+                  value: paperclip.home.jakehulberg.com
             periodSeconds: 5
             failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /api/health
               port: http
+              httpHeaders:
+                - name: Host # the private-host guard returns 403 for the pod IP
+                  value: paperclip.home.jakehulberg.com
             periodSeconds: 10
           resources:
             requests:
