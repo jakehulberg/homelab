@@ -101,7 +101,21 @@ A Kubernetes homelab managed with Flux. This repo is the source of truth for the
 ## Apps
 
 - draw.io
-- Paperclip
+- **Paperclip:** self-host an agent management platform for organizing agents, workflows, tasks,
+  schedules and budgets. Deploy the server/UI with Flux, CloudNativePG for persistence, and the
+  existing private Traefik Gateway over Tailscale (no public ingress).
+  - **Agent execution:** evaluate Paperclip's Kubernetes sandbox integration with the existing
+    Agent Sandbox controller. Run agent workloads in isolated gVisor (`runsc`) sandboxes on
+    supported nodes; verify integration compatibility and sandbox lifecycle before adoption.
+  - **Agent Vault egress:** route external agent API and tool requests through the existing
+    Infisical Agent Vault proxy using scoped, per-agent/session access. Keep upstream credentials
+    out of agent containers; use the existing session injection/broker approach as appropriate.
+  - **Network isolation:** keep Flannel and use enforced Kubernetes NetworkPolicies to deny
+    direct internet egress from agent pods, allowing only DNS, the Agent Vault proxy and
+    explicitly required internal endpoints. Cilium is not a prerequisite.
+  - **Validation:** start with a disposable agent; confirm task execution, gVisor isolation,
+    session revocation, credential-free agent containers, blocked direct egress and sandbox
+    cleanup. Treat the sandbox integration as experimental until verified.
 - ✅ **life-dashboard** at `life.home.jakehulberg.com`: private ghcr.io image, Flux image
   automation, SQLite on a local-path volume with Litestream to R2 ([storage](docs/storage.md))
   - **To check:** `.dockerignore` excludes `data/`, `statements/`, `mortgage/`; the system-stats
