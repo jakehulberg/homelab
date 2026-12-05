@@ -1,0 +1,109 @@
+# Stage 1: the Paperclip server on its own. Agents run as CLIs inside this pod (claude, codex, ...);
+# the Agent Sandbox provider comes later.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: paperclip
+---
+# One instance and no R2 backup: an experiment, safe to lose.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: paperclip-db
+  namespace: paperclip
+spec:
+  instances: 1
+  storage:
+    size: 5Gi
+  bootstrap:
+    initdb:
+      database: paperclip
+      owner: paperclip # CloudNativePG writes the user's URI into Secret paperclip-db-app
+---
+# PAPERCLIP_HOME: agent workspaces, uploads, the secrets master key, CLI logins (~/.codex).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperclip-home
+  namespace: paperclip
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperclip
+  namespace: paperclip
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # the volume is ReadWriteOnce
+  selector:
+    matchLabels:
+      app: paperclip
+  template:
+    metadata:
+      labels:
+        app: paperclip
+    spec:
+      securityContext:
+        runAsUser: 1000 # the image's "node" user; the entrypoint skips its chown when not root
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: paperclip
+          image: ghcr.io/paperclipai/paperclip:2026.1202.0
+          ports:
+            - name: http
+              containerPort: 3100
+          env:
+            - name: PAPERCLIP_PUBLIC_URL
+              value: https://paperclip.home.jakehulberg.com
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: paperclip-db-app
+                  key: uri
+          envFrom:
+            - secretRef:
+                name: paperclip-secrets # BETTER_AUTH_SECRET, PAPERCLIP_TOOL_ACTION_SIGNING_SECRET
+          volumeMounts:
+            - name: home
+              mountPath: /paperclip
+          startupProbe: # migrations run on first boot
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              memory: 4Gi
+      volumes:
+        - name: home
+          persistentVolumeClaim:
+            claimName: paperclip-home
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: paperclip
+  namespace: paperclip
+spec:
+  selector:
+    app: paperclip
+  ports:
+    - name: http
+      port: 3100
+      targetPort: http
