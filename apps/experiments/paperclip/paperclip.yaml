@@ -49,6 +49,10 @@ spec:
       labels:
         app: paperclip
     spec:
+      # The image is 3.3 GB. Pulling it on k3s-mini1 put that node under disk pressure;
+      # k3s-mini2 has the most free disk.
+      nodeSelector:
+        kubernetes.io/hostname: k3s-mini2
       securityContext:
         runAsUser: 1000 # the image's "node" user; the entrypoint skips its chown when not root
         runAsGroup: 1000
