@@ -1,0 +1,54 @@
+# Lets the Kubernetes sandbox plugin create a paperclip-<company> namespace per company, fill it
+# (quota, limits, NetworkPolicies, a Role), and run each agent as an Agent Sandbox in it.
+# Cluster-wide because those namespaces don't exist until first use.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: paperclip
+  namespace: paperclip
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: paperclip-sandbox-provider
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    verbs: [get, create]
+  - apiGroups: [""]
+    resources: [serviceaccounts, resourcequotas, limitranges]
+    verbs: [get, create]
+  - apiGroups: [""]
+    resources: [secrets] # one per run: bootstrap token and adapter keys
+    verbs: [get, create, delete]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, delete]
+  - apiGroups: [""]
+    resources: [pods/log] # also granted to the tenant Role, so the plugin must hold it
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [pods/exec] # commands run in the sandbox pod over a WebSocket (GET)
+    verbs: [create, get]
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [roles, rolebindings]
+    verbs: [get, create]
+  - apiGroups: [networking.k8s.io]
+    resources: [networkpolicies]
+    verbs: [get, create]
+  - apiGroups: [agents.x-k8s.io]
+    resources: [sandboxes]
+    verbs: [get, list, watch, create, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: paperclip-sandbox-provider
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: paperclip-sandbox-provider
+subjects:
+  - kind: ServiceAccount
+    name: paperclip
+    namespace: paperclip
