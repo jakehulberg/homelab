@@ -62,7 +62,7 @@ spec:
         - name: paperclip
           # Fork build: v2026.1202.0 plus paperclipai/paperclip#13734 (agent-sandbox v1beta1), with the
           # Kubernetes plugin bundled (github.com/jakehulberg/paperclip, branch homelab)
-          image: ghcr.io/jakehulberg/paperclip:2026.1202.0-k8s-2
+          image: ghcr.io/jakehulberg/paperclip:2026.1202.0-k8s-4
           ports:
             - name: http
               containerPort: 3100
