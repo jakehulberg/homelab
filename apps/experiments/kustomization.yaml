@@ -8,3 +8,4 @@ resources:
   - kagent
   - agentgateway
   - openshell
+  - paperclip
