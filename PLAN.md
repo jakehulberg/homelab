@@ -157,6 +157,6 @@ Things Jake is trying out, not recommending. They live in
 ## Candidates
 
 - **Code:** Gitea or Forgejo
-- **Dashboards:** Homepage, Uptime Kuma
+- **Dashboards:** Homepage, Gatus with gatus-sidecar (checks from each HTTPRoute)
 - **Backups:** Velero
 - **AI:** Ollama, Open WebUI
