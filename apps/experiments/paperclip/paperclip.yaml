@@ -35,7 +35,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: paperclip
+  # The sandbox plugin's NetworkPolicy lets agent pods reach only pods labeled
+  # app: paperclip-server, so the name and label match it
+  name: paperclip-server
   namespace: paperclip
 spec:
   replicas: 1
@@ -43,11 +45,11 @@ spec:
     type: Recreate # the volume is ReadWriteOnce
   selector:
     matchLabels:
-      app: paperclip
+      app: paperclip-server
   template:
     metadata:
       labels:
-        app: paperclip
+        app: paperclip-server
     spec:
       # The image is 3.3 GB. Pulling it on k3s-mini1 put that node under disk pressure;
       # k3s-mini2 has the most free disk.
@@ -62,7 +64,7 @@ spec:
         - name: paperclip
           # Fork build: v2026.1202.0 plus paperclipai/paperclip#13734 (agent-sandbox v1beta1), with the
           # Kubernetes plugin bundled (github.com/jakehulberg/paperclip, branch homelab)
-          image: ghcr.io/jakehulberg/paperclip:2026.1202.0-k8s-4
+          image: ghcr.io/jakehulberg/paperclip:2026.1202.0-k8s-6
           ports:
             - name: http
               containerPort: 3100
@@ -121,7 +123,7 @@ metadata:
   namespace: paperclip
 spec:
   selector:
-    app: paperclip
+    app: paperclip-server
   ports:
     - name: http
       port: 3100
