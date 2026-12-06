@@ -116,9 +116,6 @@ A Kubernetes homelab managed with Flux. This repo is the source of truth for the
   - **Validation:** start with a disposable agent; confirm task execution, gVisor isolation,
     session revocation, credential-free agent containers, blocked direct egress and sandbox
     cleanup. Treat the sandbox integration as experimental until verified.
-  - **Backups:** ship `paperclip-db` to R2 with the barman plugin and a `ScheduledBackup`, as
-    `apps/infisical/postgres.yaml` does. Until then, losing the node that holds the volume loses
-    the database. The `paperclip-home` volume has no backup either
 - ✅ **life-dashboard** at `life.home.jakehulberg.com`: private ghcr.io image, Flux image
   automation, SQLite on a local-path volume with Litestream to R2 ([storage](docs/storage.md))
   - **To check:** `.dockerignore` excludes `data/`, `statements/`, `mortgage/`; the system-stats
