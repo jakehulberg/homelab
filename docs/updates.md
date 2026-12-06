@@ -37,6 +37,7 @@ commits their new tags straight to `main` ([gitops](gitops.md)).
 | Agent Sandbox | `infrastructure/controllers/agent-sandbox/sandbox-with-extensions.yaml` (downloaded) | Overwrite with the new release's `sandbox-with-extensions.yaml`. Airlock needs the `v1beta1` API |
 | Prometheus Operator CRDs | `infrastructure/controllers/prometheus-operator-crds/crds.yaml` (downloaded) | When Renovate bumps kube-prometheus-stack, overwrite with `stripped-down-crds.yaml` from the operator release that matches the chart's `APP VERSION` (`helm search repo prometheus-community/kube-prometheus-stack`). Push it with or before the chart bump |
 | k3s | Each node; version in `docs/nodes.md` | Reinstall with the new `INSTALL_K3S_VERSION`, one node at a time ([nodes](nodes.md#upgrading-k3s)) |
+| Paperclip fork | `apps/experiments/paperclip/paperclip.yaml` (fork image) | Rebase the fork onto the new release and rebuild ([paperclip](paperclip.md#the-fork)) |
 | Lima VM image | `lima/*.yaml` | A new image only affects new VMs; existing VMs update through their OS |
 
 ## The machines
