@@ -2,7 +2,8 @@
 
 [Infisical Agent Vault](https://infisical.com/docs) keeps credentials out of agent sandboxes. The
 sandbox sends its traffic through a proxy, and the proxy adds the real API keys on the way out, so
-the agent container never holds a credential. [Airlock](airlock.md) sandboxes use it.
+the agent container never holds a credential. [Airlock](airlock.md) and [Paperclip](paperclip.md)
+sandboxes use it.
 
 ## How it fits together
 
@@ -79,7 +80,8 @@ flowchart LR
 ```
 
 - The sandbox template's `networkPolicy` allows only those three destinations
-- The proxy's NetworkPolicy accepts connections only from pods in `agents`
+- The proxy's NetworkPolicy accepts connections only from pods in `agents` and in namespaces
+  labeled `paperclip.io/managed-by: paperclip-k8s-plugin` ([Paperclip](paperclip.md#sandbox-network))
 - The sandbox's egress to Infisical goes away once sessions are minted outside the pod
   ([PLAN](../PLAN.md#to-do))
 
