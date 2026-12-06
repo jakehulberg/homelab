@@ -70,5 +70,9 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: agents
+        # Paperclip's per-company sandbox namespaces (paperclip-<company id>)
+        - namespaceSelector:
+            matchLabels:
+              paperclip.io/managed-by: paperclip-k8s-plugin
       ports:
         - port: 17323
