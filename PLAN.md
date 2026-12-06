@@ -84,6 +84,10 @@ A Kubernetes homelab managed with Flux. This repo is the source of truth for the
   `SSL_CERT_FILE`. Blocker: the sidecar writes the proxy settings to `/session/env` at runtime, and
   kagent's container reads its environment only at startup. The fix needs a wrapper entrypoint
   or a fixed proxy address, and the ModelConfig key becomes a placeholder
+- **flate in CI:** a GitHub Actions check that validates and renders the Flux resources on every
+  PR, so a broken manifest fails before merge. The repo has no CI yet
+- **konflate on PRs:** comments each PR's rendered Flux diff, so a Renovate chart bump shows what
+  changes in the cluster. The Renovate PR reviewer reads that diff, not the raw `HelmRelease` change
 - **Renovate PR reviewer:** a daily agent run that reviews open Renovate PRs across Jake's repos.
   For each PR, the agent reads the diff, the release notes and CI status, checks how the repo uses
   the dependency, then approves, comments with needed changes, or flags major versions for Jake.
