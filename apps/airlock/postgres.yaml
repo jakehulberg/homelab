@@ -4,9 +4,9 @@ metadata:
   name: airlock-db
   namespace: airlock
 spec:
-  instances: 2
+  instances: 1
   storage:
-    size: 20Gi
+    size: 5Gi
   bootstrap:
     initdb:
       database: airlock

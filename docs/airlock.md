@@ -139,7 +139,7 @@ SandboxClaims and executes the pool command through `pods/exec`; the web service
 Authentik. [Database operations and recovery](airlock-database.md) covers initialization, backup
 validation, restore, and coordinated release.
 
-`apps/airlock/postgres.yaml` provisions two database instances with 20 GiB each and syncs the
+`apps/airlock/postgres.yaml` provisions one database instance with a 5 GiB storage request and syncs the
 existing `/r2` credentials into `airlock-r2-credentials`. CNPG creates `airlock-db-app`; only the
 orchestrator reads its `uri`. The mounted `airlock-db-ca` enables certificate and hostname
 verification. No database credential is copied into the web application or agent containers.

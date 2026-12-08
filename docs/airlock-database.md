@@ -9,7 +9,8 @@ of the Infisical database and gives queued work a recovery path after orchestrat
 - The CloudNativePG and Barman plugin HelmReleases in `cnpg-system` are Ready
 - The existing Infisical `/r2` credentials permit the `airlock` prefix in
   `s3://homelab-postgres-backups`; verify this outside Git before release
-- Nodes have capacity for two 20 GiB database volumes and the configured memory limits
+- The database node has free disk for the initial 5 GiB storage budget, growth, and other workloads,
+  plus capacity for the configured memory limits
 
 ## What's where
 
@@ -33,6 +34,18 @@ airlock-orchestrator ──2. TLS──▶ airlock-db-rw:5432 ──3. Barman─
 2. The orchestrator uses the CNPG application URI and validates the server with `airlock-db-ca`
 3. Barman archives WAL and runs the daily base backup at 03:30 UTC
 
+## Storage and availability
+
+`airlock-db` runs one PostgreSQL instance to reduce disk and memory use. If its node fails,
+Airlock remains unavailable until the node returns or the database is restored from R2.
+Backups provide recovery, not automatic failover; changes not yet archived can be lost.
+Verify recovery with the [restore drill](#restore-drill) before relying on the backups.
+
+The 5 GiB storage request is an initial budget. With [local-path storage](storage.md#how-data-is-stored),
+it neither reserves 5 GiB of free disk nor enforces a limit. Task output, history, indexes, and
+PostgreSQL WAL consume actual disk space. Monitor free space on the database node and review
+output retention as usage grows. Allow additional space for a restore drill alongside the source.
+
 ## Release order
 
 1. Review the matching Airlock and homelab PRs together. Neither branch deploys itself
@@ -52,7 +65,7 @@ checksum mismatches or newer schemas stop startup. Never edit an applied migrati
 ## Checking it
 
 ```sh
-kubectl -n airlock get cluster airlock-db # Ready, two instances
+kubectl -n airlock get cluster airlock-db # Ready, one instance
 kubectl -n airlock get secret airlock-db-app airlock-db-ca airlock-r2-credentials # All present
 kubectl -n airlock get scheduledbackup airlock-db-daily # Daily plugin schedule
 kubectl -n airlock get backups -o wide # A completed base backup, not only a schedule
@@ -72,7 +85,8 @@ this database. These checks have not been run against the live cluster by this i
    target with available WAL. Add a new Cluster to a temporary, reviewed Flux path, with a new
    name such as `airlock-db-restore`; don't replace `airlock-db` in place
 2. Use the bootstrap and external-cluster settings below instead of `bootstrap.initdb`. Keep
-   storage at least 20 GiB, set the same application resources, and allow the restoration pods
+   one instance and enough free disk for the recovered data and WAL, with at least a 5 GiB storage
+   request. Set the same application resources and allow the restoration pods
    through a matching database policy. Don't reuse the original cluster name as the new name
 3. Wait for recovery to complete, connect through the recovered cluster's application Secret,
    and inspect `airlock_migrations`, task counts, attempts, outputs, and schedule fire history
