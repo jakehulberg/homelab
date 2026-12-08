@@ -9,6 +9,7 @@ metadata:
   namespace: agents
 data:
   INFISICAL_URL: http://infisical.infisical.svc.cluster.local:8080
+  INFISICAL_AGENT_VAULT_PROJECT_ID: b221bede-cdd7-43e5-a272-9baf5eaa6769
   IDENTITY_ID: a56b50e2-2e0c-407a-8f38-616af037a8e0 # Kubernetes Auth identity
   ACCESS_BUNDLE: airlock
   PROXY_ADDR: agent-vault-proxy.agent-vault.svc.cluster.local:17323
