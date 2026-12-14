@@ -48,7 +48,7 @@ spec:
       initContainers:
         # Sidecar (restartPolicy: Always). Session revoked on exit.
         - name: session
-          image: infisical/cli:0.45.20
+          image: infisical/cli:0.45.21
           restartPolicy: Always
           envFrom:
             - configMapRef:
