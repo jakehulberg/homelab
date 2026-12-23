@@ -1,8 +1,8 @@
 # Storage
 
 Volumes use k3s's built-in local-path storage, Postgres databases run on CloudNativePG, and every
-database backs up off-site to Cloudflare R2. Infisical, Authentik and life-dashboard keep their
-data here.
+database backs up off-site to Cloudflare R2. [Paperless-ngx](paperless.md#backups) uses Restic
+to back up the document files to a separate R2 bucket.
 
 ## How data is stored
 
@@ -23,6 +23,7 @@ data here.
 |---|---|---|---|---|
 | `infisical-db` | Infisical | `infisical` | 2 | R2 `s3://homelab-postgres-backups/infisical`, continuous + daily 03:00, 30 days |
 | `authentik-db` | Authentik | `authentik` | 1 | R2 `s3://homelab-postgres-backups/authentik`, continuous + daily 03:00, 30 days |
+| `paperless-db` | [Paperless-ngx](paperless.md) | `paperless` | 1 | R2 `s3://homelab-postgres-backups/paperless`, continuous + daily 03:45 UTC, 30 days |
 | `finance.db`, `tasks.db` (SQLite) | life-dashboard | `life-dashboard` | 1 | Litestream to R2 `s3://homelab-postgres-backups/life-dashboard`, SSE-C encrypted, continuous + daily snapshot, 30 days |
 
 The demo Infisical on mini3 (Docker) has its own Postgres outside the cluster.
@@ -60,7 +61,6 @@ too, so every database also backs up off-site to Cloudflare R2.
   only, no expiry. Its S3 keys are in Infisical Cloud `/r2` (`R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`)
 - **Endpoint:** `https://e8dc2af5d31bf4e016b6fab1e2515a27.r2.cloudflarestorage.com`
-- **Cost:** within R2's free tier (10GB) at these sizes
 
 ### Per database (`apps/<app>/`)
 

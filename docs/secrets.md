@@ -21,6 +21,8 @@ flowchart LR
 | `/r2` | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |
 | `/infisical` | `ENCRYPTION_KEY`, `AUTH_SECRET`, `REDIS_PASSWORD`, `REDIS_URL`, `SITE_URL` |
 | `/authentik` | `AUTHENTIK_SECRET_KEY` |
+| `/paperless` | `PAPERLESS_SECRET_KEY`, `PAPERLESS_ADMIN_USER`, `PAPERLESS_ADMIN_PASSWORD`, `REDIS_PASSWORD` |
+| `/paperless/restic` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `RESTIC_PASSWORD` |
 | `/airlock` | `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `AIRLOCK_SESSION_KEY`, `AIRLOCK_API_TOKEN` |
 | `/ghcr` | `GHCR_TOKEN` |
 | `/agent-vault` | `INFISICAL_AGENT_VAULT_PROXY_TOKEN` |
@@ -42,6 +44,9 @@ Which Secret each folder lands in is under [Synced secrets](#synced-secrets).
 | `apps/infisical/infisical-secrets-sync.yaml` | `/infisical` | `infisical/infisical-secrets-infisical` | Infisical (`kubeSecretRef`), Redis ([infisical](infisical.md)) |
 | `apps/authentik/r2-sync.yaml` | `/r2` | `authentik/r2-credentials-authentik` | ObjectStore `r2` ([storage](storage.md#backups)) |
 | `apps/authentik/secrets-sync.yaml` | `/authentik` | `authentik/authentik-secrets-infisical` | Authentik (`existingSecret`) ([authentik](authentik.md)) |
+| `apps/paperless/secrets-sync.yaml` | `/paperless` | `paperless/paperless-secrets-infisical` | [Paperless-ngx and Redis](paperless.md#secrets) |
+| `apps/paperless/restic-sync.yaml` | `/paperless/restic` | `paperless/paperless-restic-infisical` | [Restic Jobs](paperless.md#backups) |
+| `apps/paperless/postgres.yaml` | `/r2` | `paperless/paperless-r2-credentials` | ObjectStore `paperless-r2` |
 | `apps/airlock/secrets-sync.yaml` | `/airlock` | `airlock/airlock-secrets-infisical` | Airlock web (all), orchestrator (`AIRLOCK_API_TOKEN`) ([airlock](airlock.md#secrets)) |
 | `apps/airlock/secrets-sync.yaml` | `/ghcr` | `airlock/ghcr-pull` | `imagePullSecrets` of Airlock web and orchestrator |
 | `apps/agent-vault/secrets-sync.yaml` | `/agent-vault` | `agent-vault/agent-vault-secrets-infisical` | Agent Vault proxy (`envFrom`) ([agent-vault](agent-vault.md)) |
