@@ -5,6 +5,7 @@ resources:
   - infisical
   - life-dashboard
   - authentik
+  - paperless
   - agents
   - airlock
   - agent-vault

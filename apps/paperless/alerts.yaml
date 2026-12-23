@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: paperless-backups
+  namespace: paperless
+spec:
+  groups:
+    - name: paperless.backups
+      rules:
+        - alert: PaperlessResticBackupOverdue
+          expr: |
+            time() - (
+              kube_cronjob_status_last_successful_time{namespace="paperless",cronjob="paperless-restic"}
+              or on (namespace, cronjob)
+              kube_cronjob_created{namespace="paperless",cronjob="paperless-restic"}
+            ) > 8 * 3600
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Paperless has no successful Restic backup in the last eight hours
+            description: Check the paperless-restic-init Job and latest paperless-restic Job in the paperless namespace.
