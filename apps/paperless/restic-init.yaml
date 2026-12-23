@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: paperless-restic
+  namespace: paperless
+data:
+  RESTIC_REPOSITORY: s3:https://e8dc2af5d31bf4e016b6fab1e2515a27.r2.cloudflarestorage.com/homelab-paperless-backups
+  AWS_DEFAULT_REGION: auto
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: paperless-restic-init
+  namespace: paperless
+  annotations:
+    # Job templates are immutable. Recreate only this Job on image or script changes.
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 5
+  activeDeadlineSeconds: 1800
+  template:
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: k3s-mini3
+      restartPolicy: Never
+      containers:
+        - name: init
+          image: restic/restic:0.20.0
+          envFrom:
+            - configMapRef:
+                name: paperless-restic
+            - secretRef:
+                name: paperless-restic-infisical
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              # Only exit code 10 means the repository doesn't exist.
+              restic cat config >/dev/null || {
+                status=$?
+                [ "$status" -eq 10 ] || exit "$status"
+                restic init
+              }
+              # Flux can start this Job before Paperless creates its volume subpaths.
+              until [ -d /paperless/media ] && [ -d /paperless/data ] && [ -d /paperless/consume ]; do
+                sleep 5
+              done
+              restic backup --host paperless /paperless/media /paperless/data /paperless/consume
+              restic check
+          volumeMounts:
+            - name: documents
+              mountPath: /paperless
+              readOnly: true
+      volumes:
+        - name: documents
+          persistentVolumeClaim:
+            claimName: paperless-data
+            readOnly: true

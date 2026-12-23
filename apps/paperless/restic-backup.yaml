@@ -1,0 +1,57 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: paperless-restic
+  namespace: paperless
+spec:
+  schedule: "17 */6 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      activeDeadlineSeconds: 14400
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          # This job can be the first consumer of the local-path claim.
+          nodeSelector:
+            kubernetes.io/hostname: k3s-mini3
+          containers:
+            - name: restic
+              image: restic/restic:0.20.0
+              envFrom:
+                - configMapRef:
+                    name: paperless-restic
+                - secretRef:
+                    name: paperless-restic-infisical
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  # Keep snapshots grouped across ephemeral Job pod names.
+                  restic backup --host paperless /paperless/media /paperless/data /paperless/consume
+                  if [ "$(date -u +%w-%H)" = "0-00" ]; then
+                    restic check
+                    restic forget --host paperless --keep-within 24h --keep-daily 7 \
+                      --keep-weekly 4 --keep-monthly 12 --prune
+                  fi
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 1Gi
+              volumeMounts:
+                - name: documents
+                  mountPath: /paperless
+                  readOnly: true
+          volumes:
+            - name: documents
+              persistentVolumeClaim:
+                claimName: paperless-data
+                readOnly: true

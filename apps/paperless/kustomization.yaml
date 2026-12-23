@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - secrets-sync.yaml
+  - restic-sync.yaml
+  - postgres.yaml
+  - redis.yaml
+  - pvc.yaml
+  - paperless.yaml
+  - httproute.yaml
+  - restic-init.yaml
+  - restic-backup.yaml
+  - alerts.yaml

@@ -1,0 +1,118 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: paperless-db
+  namespace: paperless
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  instances: 1
+  storage:
+    size: 2Gi
+  bootstrap:
+    initdb:
+      database: paperless
+      owner: paperless
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: '1'
+      memory: 1Gi
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: paperless-r2
+  primaryUpdateMethod: switchover
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: paperless-r2
+  namespace: paperless
+spec:
+  retentionPolicy: 30d
+  configuration:
+    destinationPath: s3://homelab-postgres-backups/paperless
+    endpointURL: https://e8dc2af5d31bf4e016b6fab1e2515a27.r2.cloudflarestorage.com
+    s3Credentials:
+      accessKeyId:
+        name: paperless-r2-credentials
+        key: R2_ACCESS_KEY_ID
+      secretAccessKey:
+        name: paperless-r2-credentials
+        key: R2_SECRET_ACCESS_KEY
+    wal:
+      compression: gzip
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: paperless-db-daily
+  namespace: paperless
+spec:
+  schedule: '0 45 3 * * *'
+  backupOwnerReference: self
+  cluster:
+    name: paperless-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalStaticSecret
+metadata:
+  name: paperless-r2-credentials
+  namespace: paperless
+spec:
+  infisicalAuthRef:
+    name: homelab-cluster
+    namespace: infisical-operator-system
+  syncOptions:
+    refreshInterval: 60s
+  sources:
+    - projectSlug: homelab
+      environmentSlug: dev
+      secretPath: /r2
+  targets:
+    - name: paperless-r2-credentials
+      namespace: paperless
+      kind: Secret
+      secretType: Opaque
+      creationPolicy: Owner
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: paperless-db
+  namespace: paperless
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: paperless-db
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: paperless
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: paperless-db
+      ports:
+        - port: 5432
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+      ports:
+        - port: 8000
+        - port: 5432
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - port: 9187
