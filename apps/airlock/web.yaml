@@ -18,7 +18,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: web
-          image: ghcr.io/jakehulberg/airlock-web:20270101T215017-8c60235 # {"$imagepolicy": "flux-system:airlock-web"}
+          image: ghcr.io/jakehulberg/airlock-web:20270101T215834-f7f08b7 # {"$imagepolicy": "flux-system:airlock-web"}
           ports:
             - name: http
               containerPort: 8080
