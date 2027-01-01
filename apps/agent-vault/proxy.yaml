@@ -18,7 +18,7 @@ spec:
       automountServiceAccountToken: false # no Kubernetes API access
       containers:
         - name: proxy
-          image: infisical/cli:0.46.3
+          image: infisical/cli:0.46.4
           args:
             - agent-vault
             - proxy
