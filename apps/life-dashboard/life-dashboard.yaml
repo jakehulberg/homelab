@@ -74,7 +74,7 @@ spec:
               memory: 256Mi
       containers:
         - name: life-dashboard
-          image: ghcr.io/jakehulberg/life-dashboard:20270101T223134-6889459 # {"$imagepolicy": "flux-system:life-dashboard"}
+          image: ghcr.io/jakehulberg/life-dashboard:20270101T232155-0fb0b13 # {"$imagepolicy": "flux-system:life-dashboard"}
           ports:
             - name: http
               containerPort: 3000
